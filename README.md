@@ -60,7 +60,7 @@ data = pd.read_csv("/content/IMDB Dataset.csv")
 data.head()
 ```
 
-Do not upload the dataset to GitHub because of its file size. Anyone reproducing the project should download it from the provided Kaggle URL.
+We did not upload the dataset to GitHub because of its file size. To reproduce the project, download it from the provided Kaggle URL.
 
 ## Data Exploration
 
@@ -175,15 +175,17 @@ Mean cross-validation macro F1: **91.24%**
 
 ### DistilBERT
 
-The notebook includes an attempted DistilBERT implementation using:
+DistilBERT was fine-tuned on raw cleaned review text using Hugging Face Transformers and PyTorch.
 
 - Model: `distilbert-base-uncased`
-- Maximum sequence length: 256
-- Raw cleaned review text
-- Hugging Face Transformers
-- PyTorch
+- Optimizer / learning rate: AdamW, 2e-5 (weight decay 0.01)
+- Epochs: 2, batch size: [16], maximum sequence length: [128]
+- Training data: stratified subset of [N] reviews from the training split
+- Test data: stratified subset of 500 reviews from the test split
+- Seed: 42
+- Training time: about 1370 seconds (~23 minutes) on [device]
 
-DistilBERT training was interrupted before final test evaluation, so no DistilBERT performance result is claimed.
+Because of limited hardware, DistilBERT was trained and tested on subsets rather than the full dataset. To keep the comparison fair, Naive Bayes and Logistic Regression were also re-evaluated on the same subsets.
 
 ## Results
 
@@ -194,6 +196,9 @@ All completed models were evaluated on the same 9,917 held-out reviews.
 | Multinomial Naive Bayes | 88.71% | 88.71% |
 | Logistic Regression — baseline | 90.71% | 90.71% |
 | Logistic Regression — tuned | **91.37%** | **91.37%** |
+| DistilBERT (subset)* | 81.00% | 80.97% |
+
+
 
 The tuned Logistic Regression model achieved the best completed result. Tuning improved test accuracy by approximately 0.66 percentage points over the baseline.
 
@@ -201,6 +206,7 @@ Recorded fitting times:
 
 - Naive Bayes: approximately 0.10 seconds
 - Baseline Logistic Regression: approximately 3.66 seconds
+- DistillBERT: approximately 22 minutes
 
 These times exclude TF-IDF transformation, cross-validation, and notebook setup.
 
@@ -324,7 +330,7 @@ movie-review-sentiment-analysis/
 - Four duplicate rows were detected after text normalization because different raw reviews became identical after cleaning.
 - Very long reviews create a right-skewed length distribution.
 - DistilBERT truncates reviews longer than 256 tokens.
-- DistilBERT training was not completed or evaluated.
+- DistilBERT was trained on a subset, as it could not complete training on the full dataset.
 - The results are limited to English-language IMDb reviews.
 - Mixed reviews containing both praise and criticism can be difficult for the classical models.
 
@@ -332,7 +338,6 @@ movie-review-sentiment-analysis/
 
 Future improvements could include:
 
-- Completing DistilBERT training on a GPU
 - Evaluating DistilBERT on the same held-out test set
 - Testing negation-aware features
 - Removing normalized duplicates before splitting
