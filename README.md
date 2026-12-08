@@ -11,7 +11,7 @@ The completed models are:
 - Multinomial Naive Bayes
 - Logistic Regression
 - Tuned Logistic Regression
-- DistilBERT — attempted but not fully evaluated because training was interrupted
+- DistilBERT 
 
 ## Team Members
 
