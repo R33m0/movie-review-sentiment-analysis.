@@ -4,7 +4,7 @@ An Introduction to Machine Learning project for **AINT 3411** at Prince Mohammad
 
 ## Project Overview
 
-This project classifies IMDb movie reviews as either **positive** or **negative**. It compares traditional machine-learning models using TF-IDF features and includes an attempted DistilBERT implementation.
+This project classifies IMDb movie reviews as either **positive** or **negative**. It compares traditional machine-learning models using TF-IDF features and includes an completed DistilBERT subset experiment.
 
 The completed models are:
 
@@ -189,18 +189,18 @@ Because of limited hardware, DistilBERT was trained and tested on subsets rather
 
 ## Results
 
-All completed models were evaluated on the same 9,917 held-out reviews.
+The three TF-IDF models were evaluated on the full test set of 9,917 held-out reviews. The DistilBERT comparison used a 500-review test subset.
 
 | Model | Test Accuracy | Macro F1 |
 |---|---:|---:|
 | Multinomial Naive Bayes | 88.71% | 88.71% |
 | Logistic Regression — baseline | 90.71% | 90.71% |
 | Logistic Regression — tuned | **91.37%** | **91.37%** |
-| DistilBERT (subset)* | 81.00% | 80.97% |
+| DistilBERT (500-review subset) | 81.00% | 80.97% |
 
 
 
-The tuned Logistic Regression model achieved the best completed result. Tuning improved test accuracy by approximately 0.66 percentage points over the baseline.
+Tuned Logistic Regression led on the full test set, improving accuracy by 0.66 percentage points over the baseline. On the 500-review subset, Multinomial Naive Bayes reached 85.8% accuracy, baseline Logistic Regression reached 84.0%, and DistilBERT reached 81.0% accuracy and 80.97% macro F1 after about 22 minutes of fine-tuning on 1,000 training reviews.
 
 Recorded fitting times:
 
@@ -321,7 +321,7 @@ movie-review-sentiment-analysis/
 
 - **Reem Abdulrahman:** Completed Steps 0–3, including dataset loading, exploration, review-length analysis, and three visualizations. Contributed to the report’s Abstract, Introduction/Related Work, Dataset Provenance, Table 2, and Exploration and Visualization sections.
 - **Joudi Alanazi:** Completed Steps 4–5, including duplicate removal, text cleaning, label encoding, and the stratified train-test split.
-- **Lamar Alghamdi:** Completed Steps 6–7, including TF-IDF feature extraction, baseline model training and evaluation, and the attempted DistilBERT implementation.
+- **Lamar Alghamdi:** Completed Steps 6–7, including TF-IDF feature extraction, baseline model training and evaluation, and the completed DistilBERT subset experiment.
 - **Reyoof AlQanass:** Completed Steps 8–9, including Logistic Regression tuning, cross-validation, model comparison, confusion matrices, and critical analysis.
 
 ## Limitations
