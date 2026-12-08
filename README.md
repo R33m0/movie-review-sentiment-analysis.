@@ -1,39 +1,349 @@
-Sentiment Analysis on Movie Reviews
-An Introduction to Machine Learning course project at Prince Mohammad Bin Fahd University (PMU).
-Overview
-This project aims to classify IMDb movie reviews as positive or negative, comparing traditional machine learning approaches with a transformer-based model.
+# IMDb Movie Review Sentiment Analysis
 
-Status: In progress. Model training and evaluation results will be added after experiments are completed.
-Dataset
-The project uses the IMDb Movie Reviews Dataset specified in the course project brief. Each record contains review text and a sentiment label.
-- review: the movie review text
-- sentiment: the positive or negative label
-Download the dataset from the link in the course brief and extract the archive. Keep the original CSV for loading into the notebook. The dataset source URL and observed dataset statistics will be documented in the completed notebook.
-Workflow
-1. Load and explore the dataset.
-2. Visualize sentiment counts and review lengths.
-3. Preprocess text and address missing values and duplicate reviews.
-4. Split the data into training and test sets, keeping duplicate reviews out of separate splits.
-5. Use TF-IDF features for traditional models and BERT tokenization for the transformer model. Fit learned preprocessing on training data only.
-6. Train and compare Naive Bayes, Logistic Regression, and BERT.
-7. Tune hyperparameters using training/validation data.
-8. Evaluate the final models on held-out test data and discuss their errors and limitations.
-Planned Evaluation
+An Introduction to Machine Learning project for **AINT 3411** at Prince Mohammad Bin Fahd University.
+
+## Project Overview
+
+This project classifies IMDb movie reviews as either **positive** or **negative**. It compares traditional machine-learning models using TF-IDF features and includes an attempted DistilBERT implementation.
+
+The completed models are:
+
+- Multinomial Naive Bayes
+- Logistic Regression
+- Tuned Logistic Regression
+- DistilBERT — attempted but not fully evaluated because training was interrupted
+
+## Team Members
+
+| Student | ID |
+|---|---:|
+| Reem Abdulrahman | 202300733 |
+| Joudi Alanazi | 202300669 |
+| Lamar Alghamdi | 202301039 |
+| Reyoof AlQanass | 202300424 |
+
+## Dataset
+
+The project uses the **IMDb Dataset of 50K Movie Reviews**.
+
+**Download URL:**  
+https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews
+
+**Original academic source:**  
+https://ai.stanford.edu/~amaas/data/sentiment/
+
+The Kaggle page lists the license as **Other (specified in description)**.
+
+### Dataset Summary
+
+- Original records: 50,000
+- Columns: `review` and `sentiment`
+- Positive reviews: 25,000
+- Negative reviews: 25,000
+- Missing values: 0
+- Exact duplicate rows: 418
+- Records after duplicate removal: 49,582
+- Final positive reviews: 24,884
+- Final negative reviews: 24,698
+
+## Dataset Setup
+
+1. Download the ZIP file from Kaggle.
+2. Extract `IMDB Dataset.csv`.
+3. Upload the CSV file to the Google Colab `/content/` directory.
+4. Make sure the dataset-loading cell contains:
+
+```python
+import pandas as pd
+
+data = pd.read_csv("/content/IMDB Dataset.csv")
+data.head()
+```
+
+Do not upload the dataset to GitHub because of its file size. Anyone reproducing the project should download it from the provided Kaggle URL.
+
+## Data Exploration
+
+The exploration stage examined:
+
+- Dataset dimensions and column types
+- Missing values
+- Exact duplicate rows
+- Positive and negative sentiment counts
+- Sentiment percentages
+- Review-length statistics in words
+
+The original dataset was exactly balanced, with 25,000 reviews in each class. Review lengths were strongly right-skewed, with a median of 173 words and a maximum of 2,470 words.
+
+Three visualizations were produced:
+
+1. Sentiment-count chart
+2. Review-length histogram
+3. Review-length boxplot by sentiment
+
+## Data Preprocessing
+
+The following preprocessing steps were applied:
+
+- Removed 418 exact duplicate records
+- Checked for missing and empty reviews
+- Decoded HTML entities
+- Removed HTML tags
+- Converted text to lowercase
+- Normalized unnecessary whitespace
+- Encoded sentiment labels:
+  - Negative = `0`
+  - Positive = `1`
+
+Negation words such as *not* and *never* were preserved because they can change the sentiment of a review.
+
+## Train-Test Split
+
+The cleaned dataset was divided using a reproducible stratified split:
+
+- Training records: 39,665
+- Testing records: 9,917
+- Test size: 20%
+- Random state: 42
+- Stratification: Sentiment label
+
+```python
+train_test_split(
+    X,
+    y,
+    test_size=0.20,
+    random_state=42,
+    stratify=y
+)
+```
+
+## Feature Extraction
+
+TF-IDF converted the cleaned reviews into numerical features.
+
+```python
+TfidfVectorizer(
+    ngram_range=(1, 2),
+    min_df=3,
+    max_df=0.9,
+    max_features=100000,
+    sublinear_tf=True
+)
+```
+
+The vectorizer used unigrams and bigrams and was fitted on the training data only to prevent data leakage.
+
+- Vocabulary size: 100,000
+- Training matrix: 39,665 × 100,000
+- Testing matrix: 9,917 × 100,000
+- Sparsity: approximately 99.75%
+
+## Model Training
+
+### Multinomial Naive Bayes
+
+The Naive Bayes model used Laplace smoothing with `alpha=1.0`.
+
+### Logistic Regression
+
+The baseline Logistic Regression model used:
+
+```python
+LogisticRegression(
+    C=1.0,
+    max_iter=1000,
+    solver="liblinear",
+    random_state=42
+)
+```
+
+### Hyperparameter Tuning
+
+Five-fold stratified cross-validation tested:
+
+```python
+C = [0.1, 1.0, 3.0, 10.0]
+```
+
+The optimization metric was macro F1. The selected value was:
+
+```python
+C = 10.0
+```
+
+Mean cross-validation macro F1: **91.24%**
+
+### DistilBERT
+
+The notebook includes an attempted DistilBERT implementation using:
+
+- Model: `distilbert-base-uncased`
+- Maximum sequence length: 256
+- Raw cleaned review text
+- Hugging Face Transformers
+- PyTorch
+
+DistilBERT training was interrupted before final test evaluation, so no DistilBERT performance result is claimed.
+
+## Results
+
+All completed models were evaluated on the same 9,917 held-out reviews.
+
+| Model | Test Accuracy | Macro F1 |
+|---|---:|---:|
+| Multinomial Naive Bayes | 88.71% | 88.71% |
+| Logistic Regression — baseline | 90.71% | 90.71% |
+| Logistic Regression — tuned | **91.37%** | **91.37%** |
+
+The tuned Logistic Regression model achieved the best completed result. Tuning improved test accuracy by approximately 0.66 percentage points over the baseline.
+
+Recorded fitting times:
+
+- Naive Bayes: approximately 0.10 seconds
+- Baseline Logistic Regression: approximately 3.66 seconds
+
+These times exclude TF-IDF transformation, cross-validation, and notebook setup.
+
+## Evaluation
+
+The project reports:
+
 - Accuracy
-- Precision, recall, and F1-score
+- Precision
+- Recall
+- Macro F1-score
+- Classification reports
 - Confusion matrices
-Getting Started
-1. Download or clone this repository.
-2. Install Jupyter Notebook and the Python packages required by the notebook.
-3. Place the extracted dataset in the notebook folder, or update the dataset path in the loading cell.
-4. Open the project's .ipynb file in Jupyter Notebook.
-5. Run cells from top to bottom.
-Initial exploration and visualization use pandas, matplotlib, and seaborn. Traditional model training will use scikit-learn. Additional BERT dependencies and runtime instructions will be documented when that stage is implemented.
+- Model-comparison chart
+- Misclassified-review examples
 
-Google Colab can also open the notebook. Upload the dataset to the active runtime and update its path as needed.
-Results
-Pending completion of model training and evaluation. No performance results are claimed yet.
-Academic Context
-AINT 3411 — Introduction to Machine Learning, Fall 2026.
+## Installation
 
-Created for educational purposes at PMU. Team details are recorded in the notebook.
+The recommended environment is **Google Colab with Python 3**.
+
+Install the required packages using:
+
+```python
+!pip install -q pandas numpy matplotlib seaborn scikit-learn openpyxl torch transformers accelerate joblib
+```
+
+A CPU runtime is sufficient for the classical models. A GPU runtime is recommended for DistilBERT.
+
+## How to Reproduce the Project
+
+1. Download `IMDB Dataset.csv` from the Kaggle URL.
+2. Open `projectTemplate.ipynb` in Google Colab.
+3. Upload the dataset to `/content/`.
+4. Confirm that the loading cell uses `pd.read_csv()`.
+5. Run Steps 1–9 sequentially.
+6. Run Step 2 to reproduce the dataset statistics.
+7. Run Step 3 to reproduce the three exploration figures.
+8. Run Steps 4–5 for preprocessing and splitting.
+9. Run Steps 6–7 to create TF-IDF features and train the baseline models.
+10. Run Step 8 to tune Logistic Regression.
+11. Run Step 9 to reproduce the comparison chart, confusion matrices, and error examples.
+
+## Predicting a New Review
+
+After running through Step 8, use:
+
+```python
+def predict_sentiment(review):
+    cleaned_review = clean_text(review)
+    prediction = search.best_estimator_.predict([cleaned_review])[0]
+    return "Positive" if prediction == 1 else "Negative"
+
+new_review = input("Enter a movie review: ")
+print("Predicted sentiment:", predict_sentiment(new_review))
+```
+
+Example input:
+
+```text
+The movie was beautifully acted and surprisingly emotional.
+```
+
+Expected output format:
+
+```text
+Predicted sentiment: Positive
+```
+
+## Saving the Tuned Model
+
+The tuned pipeline can be saved using:
+
+```python
+import joblib
+
+joblib.dump(
+    search.best_estimator_,
+    "imdb_tuned_logistic_regression.joblib"
+)
+```
+
+It can later be loaded using:
+
+```python
+model = joblib.load("imdb_tuned_logistic_regression.joblib")
+prediction = model.predict(["The movie was excellent."])
+```
+
+Large model files should not be committed to GitHub unless Git Large File Storage is configured.
+
+## Repository Structure
+
+```text
+movie-review-sentiment-analysis/
+│
+├── README.md
+└── projectTemplate.ipynb
+```
+
+Recommended final structure:
+
+```text
+movie-review-sentiment-analysis/
+│
+├── README.md
+├── IMDB_Sentiment_Analysis.ipynb
+├── requirements.txt
+└── .gitignore
+```
+
+## Team Contributions
+
+- **Reem Abdulrahman:** Completed Steps 0–3, including dataset loading, exploration, review-length analysis, and three visualizations. Contributed to the report’s Abstract, Introduction/Related Work, Dataset Provenance, Table 2, and Exploration and Visualization sections.
+- **Joudi Alanazi:** Completed Steps 4–5, including duplicate removal, text cleaning, label encoding, and the stratified train-test split.
+- **Lamar Alghamdi:** Completed Steps 6–7, including TF-IDF feature extraction, baseline model training and evaluation, and the attempted DistilBERT implementation.
+- **Reyoof AlQanass:** Completed Steps 8–9, including Logistic Regression tuning, cross-validation, model comparison, confusion matrices, and critical analysis.
+
+## Limitations
+
+- The dataset contains only positive and negative labels; neutral sentiment is not represented.
+- Four duplicate rows were detected after text normalization because different raw reviews became identical after cleaning.
+- Very long reviews create a right-skewed length distribution.
+- DistilBERT truncates reviews longer than 256 tokens.
+- DistilBERT training was not completed or evaluated.
+- The results are limited to English-language IMDb reviews.
+- Mixed reviews containing both praise and criticism can be difficult for the classical models.
+
+## Future Work
+
+Future improvements could include:
+
+- Completing DistilBERT training on a GPU
+- Evaluating DistilBERT on the same held-out test set
+- Testing negation-aware features
+- Removing normalized duplicates before splitting
+- Adding neutral or mixed sentiment labels
+- Saving the final trained pipeline
+- Creating a simple Streamlit or Gradio demonstration interface
+
+## Academic Context
+
+**Course:** AINT 3411 — Introduction to Machine Learning  
+**Institution:** Prince Mohammad Bin Fahd University  
+**Semester:** Fall 2026
+
+This repository was created for educational purposes.
